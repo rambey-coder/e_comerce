@@ -347,10 +347,10 @@ func (r *Repository) GetOrderItems(ctx context.Context, orderId int, db DBTX) ([
 		}
 
 		items = append(items, &i)
+	}
 
-		if err = rows.Err(); err != nil {
-			return nil, err
-		}
+	if err = rows.Err(); err != nil {
+		return nil, err
 	}
 
 	return items, nil

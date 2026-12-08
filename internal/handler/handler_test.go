@@ -277,21 +277,22 @@ func TestLastUnitRace(t *testing.T) {
 	wg.Wait()
 
 	// Verify outcomes back on the main test goroutine
-	var successCount, failCount int
+	var createdCount, conflictCount int
 	for i, res := range results {
 		require.NoError(t, res.err, "request %d returned network error", i)
 
-		if res.status == http.StatusCreated {
-			successCount++
-		} else if res.status == http.StatusConflict {
-			failCount++
-		} else {
-			failCount++
+		switch res.status {
+		case http.StatusCreated:
+			createdCount++
+		case http.StatusConflict:
+			conflictCount++
+		default:
+			t.Fatalf("unexpected status %d on request %d: %s", res.status, i, string(res.body))
 		}
 	}
 
-	require.Equal(t, 1, successCount, "expected exactly 1 order to succeed; results: %+v", results)
-	require.Equal(t, 1, failCount, "expected exactly 1 order to fail due to insufficient stock")
+	require.Equal(t, 1, createdCount, "expected exactly 1 order to succeed with 201; results: %+v", results)
+	require.Equal(t, 1, conflictCount, "expected exactly 1 order to fail with 409; results: %+v", results)
 
 	// Optional: confirm stock in DB is strictly 0 and not negative
 	var stock int
